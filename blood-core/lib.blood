@@ -1,78 +1,18 @@
 namespace blood_core
 
-// Blood domain records preserve the StockSense v2 field concepts. The JS host
-// adapter maps the few renamed fields (`kind`/`direction`/`quantity`) to the
-// existing persisted `type`/`dir`/`qty` keys.
-@derive(std.Json)
-pub struct Product {
-    pub id: str
-    pub name: str
-    pub sku: str
-    pub barcode: str
-    pub supplierId: str
-    pub description: str
-    pub category: str
-    pub cost: f64
-    pub price: f64
-    pub stock: i64
-    pub minStock: i64
-    pub emoji: str
-    pub archived: bool
+// Shared inventory rule used by POS, receiving, manual stock changes and reversals.
+// Return codes: -1 = zero movement, -2 = insufficient stock, -3 = invalid/overflow.
+@export("stock_blood_next_stock")
+pub fn stock_blood_next_stock(current: i32, delta: i32) -> i32 {
+    if current < 0 {
+        -3
+    } else if delta == 0 {
+        -1
+    } else if delta > 0 && current > 2147483647 - delta {
+        -3
+    } else if current + delta < 0 {
+        -2
+    } else {
+        current + delta
+    }
 }
-
-@derive(std.Json)
-pub struct Movement {
-    pub id: str
-    pub date: str
-    pub kind: str
-    pub productId: str
-    pub name: str
-    pub sku: str
-    pub direction: str
-    pub quantity: i64
-    pub ref: str
-    pub party: str
-    pub note: str
-}
-
-@derive(std.Json)
-pub struct SaleLine {
-    pub productId: str
-    pub name: str
-    pub sku: str
-    pub qty: i64
-    pub price: f64
-    pub cost: f64
-}
-
-@derive(std.Json)
-pub struct Sale {
-    pub id: str
-    pub date: str
-    pub customer: str
-    pub payment: str
-    pub cashReceived: Option<f64>
-    pub change: f64
-    pub subtotal: f64
-    pub discount: f64
-    pub total: f64
-    pub status: str
-    pub lines: Vec<SaleLine>
-    pub mpesaRef: str
-}
-
-@derive(std.Json)
-pub struct Supplier {
-    pub id: str
-    pub name: str
-    pub contact: str
-    pub phone: str
-    pub email: str
-    pub address: str
-    pub notes: str
-}
-
-@derive(std.Json)
-pub struct PurchaseLine {
-    pub productId: str
-    pub name: s¶»§q«^
