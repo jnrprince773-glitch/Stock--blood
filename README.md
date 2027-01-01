@@ -31,18 +31,20 @@ No feature is intentionally removed or replaced by the Blood experiment.
 - The shared StockSense movement function is used by POS sales, purchase receiving, opening stock, manual stock-in/out, adjustments and sale reversals. That path calls Blood WebAssembly when it is ready.
 - If WebAssembly is unavailable, the existing JavaScript stock validation remains active. A failed Blood load must never make the app unusable.
 - All other StockSense screens and workflows remain the original application until each Blood module passes parity tests.
+- The compiled WebAssembly artifact is committed under `integration/` by CI. Vercel only needs to copy this verified artifact; it does not need to install a native compiler.
 
 ## Build and test
 
-Requirements: Node.js 22+, Python 3.12+, tar, and the Blood compiler pinned in `blood-core/package.blood`.
+Requirements: Node.js 22+, Python 3.12+, tar, Clang 16+ and LLD for compiling Blood.
 
 ```bash
+npm run build:blood
 npm run build
 npm test
 npm run test:browser
 ```
 
-The build extracts the preserved source, applies PWA assets, checks and compiles Blood to WebAssembly, wires the bridge into the shared stock-movement path, and creates `public/` for Vercel.
+CI compiles Blood, runs its tests in the VM, builds WebAssembly, commits the reproducible module, and then builds the complete StockSense app. The Vercel build uses the committed module, extracts the preserved app source, applies PWA assets, wires the bridge and creates `public/`.
 
 ## Data and release notes
 
