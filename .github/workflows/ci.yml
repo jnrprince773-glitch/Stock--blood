@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   blood-and-wasm:
@@ -17,9 +17,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Build original StockSense + Blood WebAssembly
+      - name: Install Blood WebAssembly build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld
+      - name: Compile and test Blood stock engine
+        run: npm run build:blood
+      - name: Commit the reproducible WebAssembly artifact
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add integration/stock_blood.wasm
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update compiled Blood WebAssembly module"
+            git push
+          fi
+      - name: Build complete StockSense app with Blood bridge
         run: npm run build
-      - name: Test Blood stock rules and PWA output
+      - name: Test Blood WebAssembly and PWA output
         run: npm test
 
   stock-sense-regressions:
