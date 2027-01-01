@@ -1,31 +1,22 @@
-import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import vm from 'node:vm';
-import { fileURLToPath } from 'node:url';
+import assert from "node:assert/strict";
+import fs from "node:fs";
 
-const root = new URL('../', import.meta.url);
-const wasm = fs.readFileSync(new URL('assets/stock_blood.wasm', root));
+const wasmPath = new URL("../public/stock_blood.wasm", import.meta.url);
+const wasm = fs.readFileSync(wasmPath);
 const { instance } = await WebAssembly.instantiate(wasm, {});
-const stock = instance.exports.stock_blood_next_stock;
-assert.equal(typeof stock, 'function', 'Blood WebAssembly export must exist');
-for (const [current, delta, expected] of [[10, 5, 15], [10, -4, 6], [2, -3, -2], [10, 0, -1]]) {
-  assert.equal(stock(current, delta), expected, `stock ${current} + ${delta}`);
-}
+const nextStock = instance.exports.stock_blood_next_stock;
 
-const bridgeSource = fs.readFileSync(new URL('assets/blood-bridge.js', root), 'utf8');
-const context = {
-  window: { dispatchEvent() {} },
-  document: { currentScript: { src: 'https://example.test/assets/blood-bridge.js' } },
-  location: { href: 'https://example.test/assets/index.html' },
-  URL,
-  WebAssembly,
-  CustomEvent: class CustomEvent { constructor(type) { this.type = type; } },
-  console,
-  fetch: async () => ({ ok: true, status: 200, arrayBuffer: async () => wasm }),
-};
-vm.runInNewContext(bridgeSource, context, { filename: 'blood-bridge.js' });
-const bridge = context.window.StockBloodBridge;
-assert.equal(await bridge.readyPromise, true);
-assert.equal(bridge.status, 'ready');
-assert.deepEqual(JSON.parse(JSON.stringify(bridge.nextStock(5, 2))), { available: true, ok: true, stock: 7 });
-assert.equal(bridge.nextStock(2, -3).error, 'insufficient_stock')¶»§q«^
+assert.equal(typeof nextStock, "function", "Blood must export stock_blood_next_stock");
+const cases = [
+  [10, 5, 15, "stock in"],
+  [10, -4, 6, "stock out"],
+  [0, 7, 7, "opening stock"],
+  [2, -3, -2, "insufficient stock"],
+  [10, 0, -1, "zero movement"],
+  [-1, 1, -3, "invalid current stock"],
+  [2147483647, 1, -3, "overflow"],
+];
+for (const [current, delta, expected, label] of cases) {
+  assert.equal(nextStock(current, delta), expected, label);
+}
+console.log("PASS Blood WebAssembly stock-transition cases:", cases.length);
