@@ -1,0 +1,12 @@
+{
+  "name": "stock-blood",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --check assets/app.js && node --check assets/blood-bridge.js && node tests/blood-wasm-smoke.mjs",
+    "test:blood": "cd blood-core && blood check && blood test && blood lint",
+    "test:browser": "python3 tests/browser_smoke.py && python3 tests/mobile_layout_smoke.py && python3 tests/pwa_smoke.py",
+    "build:blood": "bash scripts/build-blood.sh"
+  }
+}

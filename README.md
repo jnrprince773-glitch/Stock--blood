@@ -1,46 +1,19 @@
 # Stock Blood
 
-Blood-language engineering workspace for StockSense 3.0.
+A feature-preserving StockSense 3.0 engineering workspace using the Blood programming language, GitHub and Vercel.
 
-## Non-negotiable parity rule
+**The existing StockSense feature set is the parity baseline. Nothing in the working app is intentionally removed or simplified.** The source archive and full web/Android assets remain in this repository. Blood is being introduced one domain operation at a time, behind a safe JavaScript compatibility fallback.
 
-StockSense remains the reference application. This repository is a parallel implementation workspace; it must not remove, silently replace, or downgrade any existing StockSense feature. The original web source archive is retained under `reference/` so behaviour can be compared while Blood modules are introduced.
+## Current implementation
+
+- Original StockSense 3.0 app and Android bridge assets are preserved in `assets/` and `android/`.
+- StockSense's existing screens, navigation, data model, local storage, sales, receipts, reports, supplier and purchase workflows remain intact.
+- The Blood 0.0.30 domain library in `blood-core/` includes typed product, sale, supplier, purchase, movement, activity, settings and inventory-state models.
+- The first Blood operation is compiled to WebAssembly and is wired into the shared stock-movement path. When the Wasm module is ready it validates stock changes; if Wasm cannot load, StockSense's original JavaScript stock rule stays active.
+- The shared stock-movement handler is used by POS sales, purchase receiving, opening stock, product stock adjustments, manual stock-in/out and sale reversals.
+- The original PWA install prompt, app manifest, icons and offline app shell are preserved.
+- Automated Blood domain and browser-bridge tests are included.
 
 ## Feature parity checklist
 
-- [ ] Product catalogue: create, edit, descriptions, stock levels, SKU/barcode, supplier details.
-- [ ] Safe product removal: archive products referenced by sales, purchase orders, or movements; permanently delete unused products.
-- [ ] Product archive filtering and restore.
-- [ ] Point of sale / cart and checkout.
-- [ ] Sales history, receipts, and exports.
-- [ ] Suppliers and supplier details.
-- [ ] Purchase orders and receiving workflow.
-- [ ] Stock movements and movement history.
-- [ ] Low-stock / operational alerts.
-- [ ] Reports and summaries.
-- [ ] Settings, business profile, currency, theme, and thresholds.
-- [ ] Activity log.
-- [ ] Responsive phone/tablet/desktop layouts and touch controls.
-- [ ] PWA manifest, install prompt, icons, service worker, offline app-shell.
-- [ ] Android WebView bridge assets and existing wrapper integration notes.
-- [ ] Existing data schema, storage compatibility, exports/backups, and import behaviour.
-
-## Technical approach
-
-1. Preserve the working StockSense web client and its UX as the baseline.
-2. Port domain rules and data operations into Blood in small, testable modules.
-3. Keep the browser UI as a host layer while validating a Blood-to-WebAssembly boundary; do not assume unsupported browser APIs.
-4. Add parity tests for every feature group before integrating the Blood module.
-5. Run Blood checks/tests and existing StockSense browser/mobile smoke tests.
-6. Only switch a feature to Blood after its behaviour matches the reference implementation.
-
-## Blood toolchain
-
-Blood is currently pre-1.0. Pin and record the exact toolchain version used for each tested change. Avoid cryptography/TLS packages unless their backend and audit status have been explicitly reviewed.
-
-## Reference source and baseline
-
-- Original source archive: `reference/StockSense-3.0-source.tar.gz`.
-- Reference repository: https://github.com/jnrprince773-glitch/stocksense
-- Reference QA and regression scripts are retained in the original repository.
-- Existing StockSense production is not modified by this repository.
+| StockSense feature | Parity requireme¶»§q«^
