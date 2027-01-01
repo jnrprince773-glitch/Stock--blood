@@ -2,9 +2,12 @@ name: Stock Blood CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feature/**"]
   pull_request:
     branches: [main]
+
+permissions:
+  contents: write
 
 jobs:
   blood-and-wasm:
@@ -14,25 +17,27 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check browser bridge and committed WebAssembly
+      - name: Install Blood WebAssembly build prerequisites
         run: |
-          node --check assets/app.js
-          node --check assets/blood-bridge.js
-          node tests/blood-wasm-smoke.mjs
-      - name: Install pinned Blood compiler
+          sudo apt-get update
+          sudo apt-get install -y clang lld
+      - name: Compile and test Blood stock engine
+        run: npm run build:blood
+      - name: Commit the reproducible WebAssembly artifact
         run: |
-          curl -fsSL https://blood-lang.org/install.sh | sh
-          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
-      - name: Verify Blood domain library
-        run: |
-          cd blood-core
-          blood toolchain install 0.0.30
-          blood toolchain use 0.0.30
-          blood check
-          blood test
-          blood lint
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add integration/stock_blood.wasm
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update compiled Blood WebAssembly module"
+            git push
+          fi
+      - name: Build complete StockSense app with Blood bridge
+        run: npm run build
+      - name: Test Blood WebAssembly and PWA output
+        run: npm test
 
-  browser-regressions:
+  stock-sense-regressions:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -41,14 +46,12 @@ jobs:
           node-version: 22
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - name: Install browser test dependencies
+          python-version: "3.12"
+      - name: Install Chromium test dependencies
         run: |
           python -m pip install playwright
           python -m playwright install --with-deps chromium
-      - name: Run StockSense browser, mobile and PWA regressions
-        run: |
-          node --check assets/app.js
-          python tests/browser_smoke.py
-          python tests/mobile_layout_smoke.py
-          py¶»§q«^
+      - name: Recover complete source and apply PWA layer
+        run: npm run build:source
+      - name: Run StockSense browser and mobile regressions
+        run: npm run test:browser
