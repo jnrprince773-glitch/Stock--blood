@@ -16,3 +16,31 @@ pub fn stock_blood_next_stock(current: i32, delta: i32) -> i32 {
         current + delta
     }
 }
+
+test "stock in increases the available quantity" {
+    assert stock_blood_next_stock(10, 5) == 15
+}
+
+test "stock out decreases the available quantity" {
+    assert stock_blood_next_stock(10, -4) == 6
+}
+
+test "opening stock starts from zero" {
+    assert stock_blood_next_stock(0, 7) == 7
+}
+
+test "stock out cannot make inventory negative" {
+    assert stock_blood_next_stock(2, -3) == -2
+}
+
+test "zero quantity changes are rejected" {
+    assert stock_blood_next_stock(10, 0) == -1
+}
+
+test "negative inventory is rejected" {
+    assert stock_blood_next_stock(-1, 1) == -3
+}
+
+test "integer overflow is rejected" {
+    assert stock_blood_next_stock(2147483647, 1) == -3
+}
