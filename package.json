@@ -7,7 +7,8 @@
     "build": "bash scripts/build.sh",
     "build:source": "node scripts/prepare-app.mjs",
     "build:blood": "bash scripts/build-blood.sh",
-    "test": "node --check public/app.js && node --check public/blood-bridge.js && node tests/blood-wasm-smoke.mjs && node tests/pwa-smoke.mjs",
+    "check:ai-ecosystem": "node scripts/check-ai-ecosystem.mjs",
+    "test": "npm run check:ai-ecosystem && node --check public/app.js && node --check public/blood-bridge.js && node tests/blood-wasm-smoke.mjs && node tests/pwa-smoke.mjs",
     "test:browser": "python3 tests/browser_smoke.py && python3 tests/mobile_layout_smoke.py"
   }
 }
