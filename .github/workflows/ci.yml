@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate AI ecosystem registry
+        run: npm run check:ai-ecosystem
       - name: Install Blood WebAssembly build prerequisites
         run: |
           sudo apt-get update
@@ -44,6 +46,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate AI ecosystem registry
+        run: npm run check:ai-ecosystem
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

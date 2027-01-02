@@ -46,6 +46,12 @@ npm run test:browser
 
 CI compiles Blood, runs its tests in the VM, builds WebAssembly, commits the reproducible module, and then builds the complete StockSense app. The Vercel build uses the committed module, extracts the preserved app source, applies PWA assets, wires the bridge and creates `public/`.
 
+## AI development ecosystem
+
+The seven requested tools are registered with runtime boundaries, setup requirements and security rules in [docs/AI-ECOSYSTEM.md](docs/AI-ECOSYSTEM.md). The registry is validated by `npm run check:ai-ecosystem` and CI.
+
+These are optional development/service integrations, not seven packages inside the production PWA. Desktop agents and local inference/training run on a workstation; LangBot and Infisical require separate service/account configuration; OpenUI is prototyped separately before any production adoption. No credentials are stored in Git.
+
 ## Data and release notes
 
 StockSense currently stores workspace data in the browser on the current device. This repository does not add cloud synchronisation, server-side storage or an app sign-in system. Export backups regularly and avoid shared/public devices for business data. M-Pesa references are recorded as text; StockSense does not process or verify payments.

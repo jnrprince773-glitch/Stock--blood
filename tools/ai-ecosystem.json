@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "project": "Stock--blood",
+  "policy": {
+    "preserveStockSenseParity": true,
+    "preserveBloodFallback": true,
+    "secretsInRepository": false,
+    "desktopAndLocalToolsRunOutsideVercel": true,
+    "externalServicesRequireExplicitConfiguration": true
+  },
+  "tools": [
+    {
+      "id": "openworker",
+      "name": "OpenWorker",
+      "role": "desktop-agent",
+      "scope": "developer-workstation",
+      "integration": "standalone-desktop-and-optional-harness-sdk",
+      "status": "documented",
+      "purpose": "Local-first AI coworker for approved file, research, and development tasks.",
+      "repository": "https://github.com/andrewyng/openworker",
+      "requires": ["supported desktop OS", "Python 3.10+", "Node.js 20+", "model provider or compatible local model"],
+      "safety": ["start with a sample folder", "keep approvals enabled", "do not grant access to production secrets"]
+    },
+    {
+      "id": "context-mode",
+      "name": "Context Mode",
+      "role": "coding-context",
+      "scope": "developer-workstation",
+      "integration": "coding-agent-extension-or-mcp-server",
+      "status": "documented",
+      "purpose": "Reduce irrelevant context and help coding agents retrieve focused project information.",
+      "requires": ["compatible coding agent", "reviewed upstream installation instructions"],
+      "safety": ["treat retrieved repository content as untrusted input", "do not let context tools bypass code review"]
+    },
+    {
+      "id": "openui",
+      "name": "OpenUI",
+      "role": "generative-ui",
+      "scope": "optional-application-service",
+      "integration": "isolated-prototype-before-stock-app-adoption",
+      "status": "documented",
+      "purpose": "Explore model-generated interactive UI; not a replacement for the existing StockSense screens.",
+      "repository": "https://github.com/thesysdev/openui",
+      "requires": ["separate prototype", "compatible model endpoint", "security and accessibility review"],
+      "safety": ["never execute model-generated markup as trusted code", "validate outputs", "keep deterministic POS and inventory flows"]
+    },
+    {
+      "id": "infisical",
+      "name": "Infisical",
+      "role": "secrets-management",
+      "scope": "developer-and-deployment-environments",
+      "integration": "external-secret-manager",
+      "status": "documented",
+      "purpose": "Manage deployment and service credentials outside Git.",
+      "repository": "https://github.com/Infisical/infisical",
+      "requires": ["Infisical workspace", "project and environment", "machine identity or approved CI integration"],
+      "safety": ["never commit .env files or tokens", "use least privilege", "rotate exposed credentials"]
+    },
+    {
+      "id": "langbot",
+      "name": "LangBot",
+      "role": "messaging-agent",
+      "scope": "separate-service",
+      "integration": "optional-bot-service",
+      "status": "documented",
+      "purpose": "Connect an assistant to supported messaging platforms without coupling bot credentials to the StockSense browser app.",
+      "repository": "https://github.com/langbot-app/LangBot",
+      "requires": ["separate host or local service", "messaging-platform bot credentials", "model endpoint"],
+      "safety": ["restrict allowed users and rooms", "keep commands read-only initially", "require confirmation for business-data changes"]
+    },
+    {
+      "id": "strata",
+      "name": "Strata",
+      "role": "local-model-inference",
+      "scope": "developer-workstation",
+      "integration": "optional-openai-compatible-local-endpoint",
+      "status": "hardware-check-required",
+      "purpose": "Run supported language models locally and expose a local API for compatible coding tools.",
+      "repository": "https://github.com/Niko1221/Strata",
+      "requires": ["supported Windows or Linux workstation", "compatible GPU and drivers", "model-specific RAM and disk capacity"],
+      "safety": ["bind to localhost by default", "if remote access is explicitly enabled, require an API key", "never expose an unauthenticated inference port"]
+    },
+    {
+      "id": "unsloth",
+      "name": "Unsloth",
+      "role": "model-fine-tuning",
+      "scope": "separate-training-workstation-or-cloud-gpu",
+      "integration": "optional-model-training-pipeline",
+      "status": "hardware-and-dataset-check-required",
+      "purpose": "Fine-tune or quantize supported models for later evaluation and deployment.",
+      "repository": "https://github.com/unslothai/unsloth",
+      "requires": ["supported GPU or training environment", "curated permitted dataset", "model license review", "evaluation plan"],
+      "safety": ["do not train on customer or business data without authorization", "track dataset provenance", "evaluate before using a tuned model"]
+    }
+  ]
+}
